@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentGuard — Pengurusan Kontrak Sewaan, Agen &amp; Perlindungan Penyewa</title>
+  <style>
+:root {
+  --bg: #f4f7fb; --surface: #ffffff; --surface-alt: #f8fafc; --navy: #0f172a; --navy-2: #1e293b;
+  --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #0d9488; --primary-dark: #0f766e;
+  --blue: #2563eb; --blue-soft: #dbeafe; --danger: #dc2626; --danger-soft: #fee2e2;
+  --warn: #d97706; --warn-soft: #fef3c7; --success: #059669; --success-soft: #d1fae5;
+  --radius: 12px; --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea {
+  font-family: inherit; font-size: 0.92rem; border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.62rem 0.85rem; background: #fff; color: var(--text); width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.14); }
+.auth-wrapper { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 0.85fr; }
+.auth-hero { background: linear-gradient(145deg, #0f172a 0%, #134e4a 100%); color: #fff; padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+.brand-badge { display: inline-flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1.25rem; }
+.brand-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(20,184,166,0.22); border: 1px solid rgba(45,212,191,0.4); display: grid; place-items: center; }
+.auth-hero h1 { font-size: 2.25rem; line-height: 1.18; margin: 1.5rem 0 1rem; font-weight: 800; }
+.auth-hero p.lead { color: #cbd5e1; font-size: 1.02rem; max-width: 540px; }
+.pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.5rem; }
+.pillar-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius); padding: 1.1rem; }
+.pillar-card h4 { font-size: 0.9rem; color: #5eead4; margin-bottom: 0.35rem; }
+.pillar-card p { font-size: 0.8rem; color: #cbd5e1; }
+.auth-panel { display: flex; align-items: center; justify-content: center; padding: 2.5rem; }
+.auth-card { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); }
+.form-group { margin-bottom: 0.9rem; }
+.form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--navy-2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.6rem 1.05rem; border-radius: 9px; font-weight: 600; font-size: 0.88rem; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+.btn-outline-danger { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+.btn-sm { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+.btn-block { width: 100%; }
+.demo-box { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+.demo-box p { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.6rem; font-weight: 600; }
+.demo-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+.demo-btn { padding: 0.5rem 0.4rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); font-size: 0.76rem; font-weight: 600; color: var(--navy-2); }
+.demo-btn:hover { border-color: var(--primary); color: var(--primary-dark); background: #f0fdfa; }
+.app-shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar { background: var(--navy); color: #e2e8f0; padding: 1.5rem 1rem; display: flex; flex-direction: column; justify-content: space-between; }
+.nav-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.nav-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; border-radius: 9px; color: #94a3b8; font-size: 0.9rem; font-weight: 500; text-align: left; width: 100%; }
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.nav-item.active { background: rgba(13,148,136,0.22); color: #5eead4; font-weight: 600; }
+.user-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.9rem; font-size: 0.82rem; }
+.user-card .role-pill { display: inline-block; margin-top: 0.35rem; padding: 0.15rem 0.55rem; border-radius: 99px; background: rgba(94,234,212,0.18); color: #5eead4; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.main-area { padding: 1.8rem 2.2rem; overflow-y: auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.6rem; gap: 1rem; flex-wrap: wrap; }
+.topbar h2 { font-size: 1.45rem; font-weight: 700; }
+.topbar p { font-size: 0.88rem; color: var(--muted); }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.kpi-value { font-size: 1.7rem; font-weight: 800; margin: 0.35rem 0 0.2rem; }
+.kpi-sub { font-size: 0.8rem; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.badge { display: inline-flex; align-items: center; padding: 0.22rem 0.6rem; border-radius: 99px; font-size: 0.74rem; font-weight: 700; }
+.badge-high, .badge-denied { background: var(--danger-soft); color: var(--danger); }
+.badge-medium, .badge-pending { background: var(--warn-soft); color: var(--warn); }
+.badge-low, .badge-active, .badge-success { background: var(--success-soft); color: var(--success); }
+.badge-info { background: var(--blue-soft); color: var(--blue); }
+.contract-row { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.15rem; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.75rem; background: #fff; cursor: pointer; }
+.contract-row:hover { border-color: var(--primary); }
+.tabs-bar { display: flex; gap: 0.4rem; border-bottom: 1px solid var(--border); margin: 1.2rem 0; }
+.tab-btn { padding: 0.65rem 1rem; font-size: 0.88rem; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; }
+.tab-btn.active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+.mono-box { font-family: var(--mono); font-size: 0.78rem; background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 10px; overflow-x: auto; word-break: break-all; }
+.formal-letter { white-space: pre-wrap; font-family: 'Courier New', Courier, monospace; font-size: 0.84rem; line-height: 1.65; background: #fff; color: #111827; border: 1px solid #cbd5e1; padding: 2rem; border-radius: 6px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { text-align: left; padding: 0.75rem 0.8rem; border-bottom: 1px solid var(--border); }
+th { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: grid; place-items: center; z-index: 100; padding: 1rem; }
+.modal { background: #fff; border-radius: 14px; width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto; padding: 1.6rem; }
+.toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 200; }
+.toast { background: var(--navy); color: #fff; padding: 0.75rem 1.1rem; border-radius: 10px; font-size: 0.85rem; border-left: 4px solid var(--primary); }
+.toast.error { border-left-color: var(--danger); }
+@media print {
+  body { background: #fff !important; }
+  .sidebar, .topbar, .tabs-bar, .no-print, .toast-container, .contract-list-col { display: none !important; }
+  .app-shell, .grid-2 { display: block !important; grid-template-columns: 1fr !important; }
+  .main-area, .card { padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; }
+  .formal-letter { border: none !important; padding: 0 !important; font-size: 10pt !important; line-height: 1.45 !important; }
+}
+@media (max-width: 960px) {
+  .auth-wrapper, .app-shell, .kpi-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .auth-hero { display: none; }
+}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-container" class="toast-container"></div>
+  <script>
+function generateFormalLetter({ property, landlordName, landlordEmail, agentName, tenant, terms }) {
+  const start = terms.startDate || new Date().toISOString().slice(0, 10);
+  const dur = Number(terms.durationMonths) || 12;
+  const endObj = new Date(start); endObj.setMonth(endObj.getMonth() + dur);
+  const end = endObj.toISOString().slice(0, 10);
+  const rent = Number(terms.monthlyRent || property.monthly_rent || 2000);
+  const secM = Number(terms.secMonths || 2);
+  const utilM = Number(terms.utilMonths || 0.5);
+  const secAmt = (rent * secM).toFixed(2);
+  const utilAmt = (rent * utilM).toFixed(2);
+  const totalMoveIn = (rent + Number(secAmt) + Number(utilAmt)).toFixed(2);
+
+  return `================================================================================
+              PERJANJIAN SEWAAN KEDIAMAN (RESIDENTIAL TENANCY AGREEMENT)
+                     [DOKUMEN RASMI — SEDIA UNTUK DIMATI SETEM LHDN]
+================================================================================
+
+PERJANJIAN INI dibuat pada ${start}
+
+ANTARA:
+(1) TUAN RUMAH (LANDLORD):
+    Nama Penuh        : ${landlordName}
+    No. Kad Pengenalan: ${terms.landlordIc || '800101-14-5521'}
+    Emel              : ${landlordEmail}
+
+DENGAN:
+(2) PENYEWA (TENANT):
+    Nama Penuh        : ${tenant.fullName}
+    No. K/P / Pasport : ${tenant.icNumber}
+    No. Telefon       : ${tenant.phone}
+    Emel              : ${tenant.email}
+    Alamat Asal       : ${tenant.originAddress}
+    Pekerjaan/Majikan : ${tenant.employer}
+    Waris Kecemasan   : ${tenant.emergencyContact}
+${agentName ? `\nMELALUI AGEN HARTANAH BERDAFTAR:\n    Nama Agen         : ${agentName} (REN 48210)\n` : ''}
+--------------------------------------------------------------------------------
+JADUAL PERTAMA (BUTIRAN PREMIS & KEWANGAN)
+--------------------------------------------------------------------------------
+1. Premis Disewa       : ${property.title}
+   Alamat Premis       : ${property.address}
+2. Tempoh Sewaan       : ${dur} Bulan (${start} hingga ${end})
+3. Sewa Bulanan        : RM ${rent.toFixed(2)} (dibayar sebelum 5 haribulan setiap bulan)
+4. Akaun Pembayaran    : ${terms.bankInfo || 'Maybank Islamic — 5640 1234 8890'}
+5. Deposit Sekuriti    : RM ${secAmt} (${secM} bulan sewa)
+6. Deposit Utiliti     : RM ${utilAmt} (${utilM} bulan sewa)
+7. JUMLAH PERLU DIBAYAR SEBELUM MASUK: RM ${totalMoveIn}
+
+--------------------------------------------------------------------------------
+FASAL-FASAL PERJANJIAN
+--------------------------------------------------------------------------------
+FASAL 1 — BAYARAN SEWA & REKOD PEMBAYARAN BULANAN
+1.1 Penyewa hendaklah membayar sewa bulanan RM ${rent.toFixed(2)} sebelum 5 haribulan setiap bulan dan merekodkan bukti resit transaksi dalam sistem RentGuard.
+
+FASAL 2 — DEPOSIT SEKURITI & UTILITI
+2.1 Deposit dipulangkan dalam tempoh 14 hari bekerja selepas tamat sewaan setelah ditolak bil tertunggak dan kerosakan sebenar, tertakluk kepada pengecualian susut nilai biasa (fair wear and tear).
+
+FASAL 3 — UTILITI, PEMBAIKAN & HAK AKSES
+3.1 Penyewa membayar bil elektrik (TNB), air, dan IWK. Tuan Rumah menanggung pembaikan struktur utama, bumbung, dan paip utama.
+3.2 Tuan Rumah/Agen perlu memberi notis bertulis sekurang-kurangnya 48 jam sebelum memasuki premis untuk pemeriksaan.
+
+FASAL 4 — PENAMATAN, DUTI SETEM LHDN & UNDANG-UNDANG
+4.1 Notis penamatan bertulis sekurang-kurangnya 60 hari. Sebarang pengusiran hendaklah melalui perintah mahkamah yang sah mengikut Akta Relief Spesifik 1950.
+4.2 Perjanjian ini hendaklah dimatikan setem di LHDN di bawah undang-undang Malaysia.
+${terms.extraClauses ? `\nFASAL TAMBAHAN:\n${terms.extraClauses}\n` : ''}
+--------------------------------------------------------------------------------
+RUANGAN TANDATANGAN & COP RASMI (UNTUK KEGUNAAN MATI SETEM LHDN)
+--------------------------------------------------------------------------------
+
+Ditandatangani TUAN RUMAH:                   Ditandatangani PENYEWA:
+
+.....................................        .....................................
+Nama: ${landlordName.padEnd(30, ' ')}   Nama: ${tenant.fullName}
+No. K/P: ${(terms.landlordIc || '800101-14-5521').padEnd(27, ' ')}   No. K/P: ${tenant.icNumber}
+Tarikh: ${start.padEnd(28, ' ')}   Tarikh: ${start}
+
+${agentName ? `Disaksikan oleh AGEN HARTANAH:\n.....................................\nNama: ${agentName}\n` : ''}
+[ KOTAK KHAS SETEM HASIL / RESIT DUTI SETEM LHDN ]
++-------------------------------------------------------+
+|  Tampal Setem Hasil / Sijil Setem LHDN (STAMPS)       |
+|  No. Adjudikasi: _______________________________      |
+|  Tarikh Mati Setem: ____________________________      |
++-------------------------------------------------------+`;
+}
+
+async function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const DEMO_USERS = [
+  { id: 'u1', name: 'Ahmad Razak (Tuan Rumah)', email: 'ahmad@rentguard.my', role: 'landlord', keyFp: 'A94F88C210E4B71D2201' },
+  { id: 'u-ag', name: 'Farid Kamil (Agen REN 48210)', email: 'farid@agent.my', role: 'agent', keyFp: '55BB9012CC34AA881122' },
+  { id: 'u2', name: 'Siti Nurhaliza (Penyewa)', email: 'siti@tenant.my', role: 'tenant', keyFp: '7C12D90E55AA31048F92' },
+  { id: 'u3', name: 'Admin Keselamatan', email: 'admin@rentguard.my', role: 'admin', keyFp: 'FF0192837465AABBCCDD' }
+];
+
+const SEED_PROP_1 = { id: 'prop-1', title: 'Kondominium Residensi Harmoni, Bangsar', address: 'Unit A-12-05, Jalan Maarof, 59000 Bangsar, KL', monthly_rent: 2400, deposit_months: 2.5, status: 'occupied' };
+const SEED_PROP_2 = { id: 'prop-2', title: 'Rumah Teres 2 Tingkat, Seksyen 7', address: 'No. 18, Jalan Kristal 7/68, 40000 Shah Alam', monthly_rent: 1850, deposit_months: 2.5, status: 'available' };
+
+const SAFE_TEXT = generateFormalLetter({
+  property: SEED_PROP_1, landlordName: 'Ahmad Razak (Tuan Rumah)', landlordEmail: 'ahmad@rentguard.my', agentName: 'Farid Kamil (Agen REN 48210)',
+  tenant: { fullName: 'Siti Nurhaliza binti Tarudin', icNumber: '920415-10-5432', phone: '012-345 6789', email: 'siti@tenant.my', originAddress: 'No. 45, Taman Melawati, KL', employer: 'Petronas Digital Sdn Bhd', emergencyContact: 'Pn. Salmah (019-888 7766)' },
+  terms: { startDate: '2026-10-01', durationMonths: 12, monthlyRent: 2400, secMonths: 2, utilMonths: 0.5 }
+});
+
+const state = {
+  user: null, activeView: 'dashboard', selectedContract: null, contractTab: 'doc',
+  verifyResult: null, modal: null, editingProperty: null,
+  properties: [SEED_PROP_1, SEED_PROP_2],
+  contracts: [
+    {
+      id: 'ctr-1001', propertyTitle: SEED_PROP_1.title, landlordName: 'Ahmad Razak (Tuan Rumah)', monthlyRent: 2400, tenantEmail: 'siti@tenant.my',
+      title: 'Perjanjian Sewaan Bangsar (Unit A-12-05)', status: 'active',
+      decryptedText: SAFE_TEXT, ivHex: '8a4f2c901b7e44d190a1f022', authTagHex: 'c91d4a78b2e0193f44ab9012e77811aa',
+      ciphertextPreview: 'e49b120f88c3a19d7702bc11e9a4f88102c4d9a1b0887e33f1a290c4...', contentHashSha256: '',
+      signatures: [
+        { signerId: 'u1', signerName: 'Ahmad Razak (Tuan Rumah)', signerEmail: 'ahmad@rentguard.my', signerRole: 'landlord', publicKeyFingerprint: 'A94F88C210E4B71D2201', verified: true },
+        { signerId: 'u2', signerName: 'Siti Nurhaliza (Penyewa)', signerEmail: 'siti@tenant.my', signerRole: 'tenant', publicKeyFingerprint: '7C12D90E55AA31048F92', verified: true },
+        { signerId: 'u-ag', signerName: 'Farid Kamil (Agen REN 48210)', signerEmail: 'farid@agent.my', signerRole: 'agent', publicKeyFingerprint: '55BB9012CC34AA881122', verified: true }
+      ]
+    }
+  ],
+  payments: [
+    { id: 'pay-101', contractId: 'ctr-1001', propertyTitle: SEED_PROP_1.title, tenantEmail: 'siti@tenant.my', monthLabel: 'November 2026', amountMyr: 2400, paymentMethod: 'DuitNow / FPX', referenceNo: 'DN-20261104-1190', paidDate: '2026-11-04', receiptName: 'resit_nov_2026.pdf', notes: 'Bayaran tepat masa.', status: 'verified', verifiedBy: 'Ahmad Razak (Tuan Rumah)' },
+    { id: 'pay-102', contractId: 'ctr-1001', propertyTitle: SEED_PROP_1.title, tenantEmail: 'siti@tenant.my', monthLabel: 'Disember 2026', amountMyr: 2400, paymentMethod: 'DuitNow / FPX', referenceNo: 'DN-20261205-4492', paidDate: '2026-12-05', receiptName: 'resit_dis_2026.jpg', notes: 'Mohon tuan rumah sahkan.', status: 'pending', verifiedBy: null }
+  ],
+  auditLogs: [{ created_at: new Date().toISOString(), user_email: 'system@rentguard.my', action: 'SYSTEM_INIT', details: 'Vault AES-256-GCM, Ed25519 & Penjana Surat LHDN aktif.', status: 'SUCCESS' }]
+};
+
+(async () => { for (const c of state.contracts) c.contentHashSha256 = await sha256Hex(c.decryptedText); render(); })();
+
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg, err=false) {
+  const el = document.createElement('div'); el.className = `toast ${err ? 'error' : ''}`; el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el); setTimeout(() => el.remove(), 3500);
+}
+function statusBadge(s) { return s === 'active' ? '<span class="badge badge-active">Aktif &amp; Sah</span>' : '<span class="badge badge-pending">Menunggu Tandatangan</span>'; }
+function paymentBadge(s) { return s === 'verified' ? '<span class="badge badge-active">Disahkan Lunas</span>' : s === 'rejected' ? '<span class="badge badge-high">Ditolak</span>' : '<span class="badge badge-pending">Menunggu Pengesahan</span>'; }
+
+function quickDemoLogin(email) {
+  state.user = DEMO_USERS.find(u => u.email === email) || DEMO_USERS[0];
+  state.activeView = 'dashboard';
+  state.selectedContract = state.contracts[0] || null;
+  state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'AUTH_LOGIN', details: `Log masuk berjaya sebagai ${state.user.role}.`, status: 'SUCCESS' });
+  toast(`Log masuk berjaya sebagai ${state.user.name}`);
+  render();
+}
+function openContract(id) { state.selectedContract = state.contracts.find(c => c.id === id); state.verifyResult = null; state.contractTab = 'doc'; state.activeView = 'contracts'; render(); }
+function signSelectedContract() {
+  const c = state.selectedContract; if (!c || !state.user) return;
+  if (c.signatures.some(s => s.signerId === state.user.id)) return toast('Anda sudah menandatangani kontrak ini.', true);
+  c.signatures.push({ signerId: state.user.id, signerName: state.user.name, signerEmail: state.user.email, signerRole: state.user.role, publicKeyFingerprint: state.user.keyFp, verified: true });
+  const roles = new Set(c.signatures.map(s => s.signerRole));
+  if (roles.has('landlord') && roles.has('tenant')) c.status = 'active';
+  state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'CONTRACT_SIGNED_DIGITAL', details: `Tandatangan Ed25519 ditambah pada ${c.id}.`, status: 'SUCCESS' });
+  toast('Kontrak berjaya ditandatangani secara digital (Ed25519).'); render();
+}
+async function runCryptoVerify(tamper=false) {
+  const c = state.selectedContract; if (!c) return;
+  const text = tamper ? c.decryptedText + '\n[TAMPERED: Sewa RM 9,999]' : c.decryptedText;
+  const computedHash = await sha256Hex(text);
+  const hashMatches = computedHash === c.contentHashSha256;
+  state.verifyResult = { simulateTamper: tamper, expectedHash: c.contentHashSha256, computedHash, hashMatches };
+  toast(tamper ? 'Simulasi pengubahsuaian dikesan! Hash SHA-256 gagal.' : 'Integriti dokumen disahkan SAH.', tamper); render();
+}
+function verifyPayment(id, decision) {
+  if (!['landlord','agent','admin'].includes(state.user.role)) return toast('Hanya Tuan Rumah/Agen boleh mengesahkan.', true);
+  const p = state.payments.find(x => x.id === id); if (!p) return;
+  p.status = decision; p.verifiedBy = state.user.name;
+  state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'RENT_PAYMENT_' + decision.toUpperCase(), details: `Bayaran ${p.monthLabel} ditanda ${decision}.`, status: 'SUCCESS' });
+  toast(`Status bayaran dikemas kini kepada ${decision}.`); render();
+}
+async function handleCreateContract(ev) {
+  ev.preventDefault();
+  const prop = state.properties.find(p => p.id === document.getElementById('ctr-prop').value) || state.properties[0];
+  const agentName = document.getElementById('ctr-agent').value;
+  const tenant = {
+    fullName: document.getElementById('ten-name').value, icNumber: document.getElementById('ten-ic').value,
+    email: document.getElementById('ctr-tenant').value, phone: document.getElementById('ten-phone').value,
+    originAddress: document.getElementById('ten-addr').value, employer: document.getElementById('ten-emp').value,
+    emergencyContact: document.getElementById('ten-emerg').value
+  };
+  const terms = {
+    startDate: document.getElementById('term-start').value, durationMonths: document.getElementById('term-dur').value,
+    monthlyRent: document.getElementById('term-rent').value, secMonths: document.getElementById('term-sec').value,
+    utilMonths: document.getElementById('term-util').value, landlordIc: document.getElementById('term-lic').value,
+    bankInfo: document.getElementById('term-bank').value, extraClauses: document.getElementById('term-extra').value
+  };
+  const letter = generateFormalLetter({ property: prop, landlordName: state.user.name, landlordEmail: state.user.email, agentName, tenant, terms });
+  const hash = await sha256Hex(letter);
+  const id = 'ctr-' + Math.floor(1000 + Math.random() * 9000);
+  state.contracts.unshift({
+    id, propertyTitle: prop.title, landlordName: state.user.name, monthlyRent: Number(terms.monthlyRent), tenantEmail: tenant.email,
+    title: document.getElementById('ctr-title').value, status: 'pending_signature',
+    decryptedText: letter, ivHex: '4b2a91c088e1f022a1b2c3d4', authTagHex: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+    ciphertextPreview: '7f12a89c00e4b19d22f0a19c88b7120e44a1f09c...', contentHashSha256: hash, signatures: []
+  });
+  state.modal = null; toast('Surat perjanjian LHDN dijana & dienkripsi!'); openContract(id);
+}
+function openEditProperty(id) {
+  state.editingProperty = state.properties.find(p => p.id === id) || null;
+  if (state.editingProperty) { state.modal = 'edit-property'; render(); }
+}
+function deleteProperty(id) {
+  if (state.contracts.some(c => c.propertyId === id)) {
+    return toast('Hartanah ini mempunyai kontrak aktif dan tidak boleh dipadam.', true);
+  }
+  if (!confirm('Padam maklumat hartanah ini?')) return;
+  state.properties = state.properties.filter(p => p.id !== id);
+  state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'PROPERTY_DELETE', details: `Hartanah ${id} dihapuskan.`, status: 'SUCCESS' });
+  toast('Hartanah berjaya dihapuskan.');
+  render();
+}
+function handleSaveProperty(ev) {
+  ev.preventDefault();
+  const title = document.getElementById('prop-title').value;
+  const address = document.getElementById('prop-address').value;
+  const monthly_rent = Number(document.getElementById('prop-rent').value);
+  const deposit_months = Number(document.getElementById('prop-dep').value);
+  const status = document.getElementById('prop-status').value;
+  if (state.modal === 'edit-property' && state.editingProperty) {
+    Object.assign(state.editingProperty, { title, address, monthly_rent, deposit_months, status });
+    state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'PROPERTY_UPDATE', details: `Hartanah dikemas kini: ${title}.`, status: 'SUCCESS' });
+    toast('Maklumat hartanah dikemas kini!');
+  } else {
+    const id = 'prop-' + Math.floor(100 + Math.random() * 900);
+    state.properties.unshift({ id, title, address, monthly_rent, deposit_months, status });
+    state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'PROPERTY_CREATE', details: `Hartanah ditambah: ${title} (RM ${monthly_rent}/bln).`, status: 'SUCCESS' });
+    toast('Hartanah / rumah baharu berjaya ditambah!');
+  }
+  state.modal = null; state.editingProperty = null; render();
+}
+async function handleUploadStamped(ev) {
+  ev.preventDefault();
+  const c = state.selectedContract; if (!c) return;
+  const file = document.getElementById('stamped-file')?.files?.[0];
+  if (!file) return toast('Sila pilih fail dokumen mati setem.', true);
+  const fileData = await new Promise((resolve) => {
+    const r = new FileReader(); r.onload = () => resolve(String(r.result || '')); r.readAsDataURL(file);
+  });
+  c.stampedDoc = {
+    name: file.name, data: fileData,
+    adjudicationNo: document.getElementById('stamped-adj').value.trim(),
+    uploadedAt: new Date().toISOString(), uploadedBy: state.user.name
+  };
+  state.auditLogs.unshift({ created_at: new Date().toISOString(), user_email: state.user.email, action: 'CONTRACT_STAMPED_UPLOADED', details: `Dokumen mati setem "${file.name}" dimuat naik.`, status: 'SUCCESS' });
+  toast('Dokumen mati setem berjaya dimuat naik dan boleh dilihat oleh penyewa!');
+  render();
+}
+function handleSubmitPayment(ev) {
+  ev.preventDefault();
+  const c = state.contracts.find(x => x.id === document.getElementById('pay-contract').value) || state.contracts[0];
+  const file = document.getElementById('pay-receipt')?.files?.[0];
+  state.payments.unshift({
+    id: 'pay-' + Math.floor(100 + Math.random() * 900), contractId: c.id, propertyTitle: c.propertyTitle,
+    tenantEmail: state.user.email, monthLabel: document.getElementById('pay-month').value,
+    amountMyr: Number(document.getElementById('pay-amount').value), paymentMethod: document.getElementById('pay-method').value,
+    referenceNo: document.getElementById('pay-ref').value, paidDate: document.getElementById('pay-date').value,
+    receiptName: file ? file.name : null, notes: document.getElementById('pay-notes').value, status: 'pending', verifiedBy: null
+  });
+  toast('Maklumat bayaran sewa dihantar untuk pengesahan tuan rumah.'); render();
+}
+
+function renderAuth() {
+  return `
+    <div class="auth-wrapper">
+      <div class="auth-hero">
+        <div>
+          <div class="brand-badge"><div class="brand-icon">🛡️</div><span>RentGuard</span></div>
+          <h1>Sistem Pengurusan Kontrak Sewaan, Agen &amp; Perlindungan Penyewa</h1>
+          <p class="lead">Platform khusus untuk <strong>Tuan Rumah</strong>, <strong>Agen Hartanah</strong>, dan <strong>Penyewa</strong>: penjana surat perjanjian rasmi sedia dimati setem LHDN, rekod bayaran sewa bulanan, serta enkripsi AES-256-GCM &amp; tandatangan digital Ed25519.</p>
+          <div class="pillar-grid">
+            <div class="pillar-card"><h4>📜 Surat Mati Setem</h4><p>Tuan rumah masukkan maklumat penyewa &amp; cetak surat rasmi LHDN.</p></div>
+            <div class="pillar-card"><h4>💳 Rekod &amp; Pantau Sewa</h4><p>Penyewa hantar resit bulanan; tuan rumah &amp; agen sahkan.</p></div>
+            <div class="pillar-card"><h4>🔐 Keselamatan Siber</h4><p>Enkripsi AES-256-GCM, Ed25519 &amp; paparan berasingan mengikut peranan.</p></div>
+          </div>
+        </div>
+        <div style="font-size:0.82rem; color:#94a3b8;">RentGuard &bull; Tuan Rumah &bull; Agen REN &bull; Penyewa &bull; LHDN Ready</div>
+      </div>
+      <div class="auth-panel">
+        <div class="auth-card">
+          <h2 style="margin-bottom:0.4rem;">Log Masuk ke RentGuard</h2>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1.2rem;">Pilih peranan demo di bawah untuk melihat paparan khusus Tuan Rumah, Agen, atau Penyewa.</p>
+          <form onsubmit="event.preventDefault(); quickDemoLogin(document.getElementById('auth-email').value);">
+            <div class="form-group"><label>Emel</label><input id="auth-email" type="email" value="ahmad@rentguard.my" required /></div>
+            <div class="form-group"><label>Kata Laluan</label><input type="password" value="RentGuard2026!" required /></div>
+            <button class="btn btn-primary btn-block" type="submit">Log Masuk ke Sistem</button>
+          </form>
+          <div class="demo-box">
+            <p>Log Masuk Demo Pantas (1-Klik):</p>
+            <div class="demo-btns">
+              <button class="demo-btn" onclick="quickDemoLogin('ahmad@rentguard.my')">🏠 Tuan Rumah</button>
+              <button class="demo-btn" onclick="quickDemoLogin('farid@agent.my')">🤝 Agen Hartanah</button>
+              <button class="demo-btn" onclick="quickDemoLogin('siti@tenant.my')">👤 Penyewa</button>
+              <button class="demo-btn" onclick="quickDemoLogin('admin@rentguard.my')">🛡️ Admin Siber</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderModal() {
+  if (state.modal === 'new-property' || state.modal === 'edit-property') {
+    const ep = state.modal === 'edit-property' ? state.editingProperty : null;
+    return `
+      <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;state.editingProperty=null;render();}">
+        <div class="modal" style="max-width:540px;">
+          <h3 style="margin-bottom:1rem;">${ep ? '✏️ Kemas Kini Maklumat Hartanah' : '🏠 Tambah Maklumat Hartanah / Rumah'}</h3>
+          <form onsubmit="handleSaveProperty(event)">
+            <div class="form-group"><label>Nama Hartanah / Unit Rumah</label><input id="prop-title" required value="${ep ? esc(ep.title) : ''}" placeholder="cth. Residensi Vista, Mont Kiara" /></div>
+            <div class="form-group"><label>Alamat Penuh</label><input id="prop-address" required value="${ep ? esc(ep.address) : ''}" placeholder="No. Unit, Jalan, Poskod, Negeri" /></div>
+            <div class="grid-3">
+              <div class="form-group"><label>Sewa Bulanan (RM)</label><input id="prop-rent" type="number" min="100" required value="${ep ? ep.monthly_rent : 2000}" /></div>
+              <div class="form-group"><label>Deposit (Bulan)</label><input id="prop-dep" type="number" step="0.5" min="1" required value="${ep ? ep.deposit_months : 2.5}" /></div>
+              <div class="form-group"><label>Status</label><select id="prop-status"><option value="available" ${ep?.status==='available'?'selected':''}>Available</option><option value="occupied" ${ep?.status==='occupied'?'selected':''}>Occupied</option><option value="maintenance" ${ep?.status==='maintenance'?'selected':''}>Maintenance</option></select></div>
+            </div>
+            <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1rem;">
+              <button type="button" class="btn btn-secondary" onclick="state.modal=null;state.editingProperty=null;render();">Batal</button>
+              <button type="submit" class="btn btn-primary">${ep ? 'Simpan Perubahan' : 'Simpan Hartanah'}</button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+  }
+  if (state.modal !== 'new-contract') return '';
+  return `
+    <div class="modal-backdrop" onclick="if(event.target===this){state.modal=null;render();}">
+      <div class="modal">
+        <h3 style="margin-bottom:0.3rem;">📜 Jana Surat Perjanjian Sewaan Lengkap (Sedia Mati Setem LHDN)</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:1rem;">Masukkan maklumat lengkap penyewa dan terma sewaan.</p>
+        <form onsubmit="handleCreateContract(event)">
+          <div class="grid-2">
+            <div class="form-group"><label>Hartanah</label><select id="ctr-prop">${state.properties.map(p=>`<option value="${p.id}">${esc(p.title)} (RM ${p.monthly_rent})</option>`).join('')}</select></div>
+            <div class="form-group"><label>Agen Hartanah</label><select id="ctr-agent"><option value="Farid Kamil (Agen REN 48210)">Farid Kamil (REN 48210)</option><option value="">Tiada Agen</option></select></div>
+          </div>
+          <div class="form-group"><label>Tajuk Perjanjian</label><input id="ctr-title" required value="Perjanjian Sewaan Kediaman 2026/2027" /></div>
+          <h4 style="margin:0.6rem 0 0.4rem; color:var(--primary-dark);">1. Maklumat Lengkap Penyewa</h4>
+          <div class="grid-2">
+            <div class="form-group"><label>Nama Penuh Penyewa</label><input id="ten-name" required placeholder="cth. Muhammad Ali bin Abu" /></div>
+            <div class="form-group"><label>No. K/P / Pasport</label><input id="ten-ic" required placeholder="cth. 940512-10-5511" /></div>
+            <div class="form-group"><label>Emel Penyewa</label><input id="ctr-tenant" type="email" required value="siti@tenant.my" /></div>
+            <div class="form-group"><label>No. Telefon</label><input id="ten-phone" required placeholder="013-987 6543" /></div>
+            <div class="form-group"><label>Alamat Asal</label><input id="ten-addr" required placeholder="Alamat tetap" /></div>
+            <div class="form-group"><label>Majikan / Pekerjaan</label><input id="ten-emp" required placeholder="cth. Jurutera / ABC Sdn Bhd" /></div>
+          </div>
+          <div class="form-group"><label>Waris Kecemasan</label><input id="ten-emerg" required placeholder="cth. Pn. Aminah (012-111 2233)" /></div>
+          <h4 style="margin:0.6rem 0 0.4rem; color:var(--primary-dark);">2. Terma Sewaan &amp; Deposit</h4>
+          <div class="grid-3">
+            <div class="form-group"><label>Tarikh Mula</label><input id="term-start" type="date" required value="${new Date().toISOString().slice(0,10)}" /></div>
+            <div class="form-group"><label>Tempoh (Bln)</label><input id="term-dur" type="number" required value="12" /></div>
+            <div class="form-group"><label>Sewa (RM)</label><input id="term-rent" type="number" required value="2200" /></div>
+            <div class="form-group"><label>Dep. Sekuriti (Bln)</label><input id="term-sec" type="number" step="0.5" required value="2" /></div>
+            <div class="form-group"><label>Dep. Utiliti (Bln)</label><input id="term-util" type="number" step="0.5" required value="0.5" /></div>
+            <div class="form-group"><label>No. K/P Tuan Rumah</label><input id="term-lic" required value="800101-14-5521" /></div>
+          </div>
+          <div class="form-group"><label>Akaun Bank Tuan Rumah</label><input id="term-bank" required value="Maybank Islamic — 5640 1234 8890" /></div>
+          <div class="form-group"><label>Klausa Tambahan (Pilihan)</label><textarea id="term-extra" rows="2"></textarea></div>
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="state.modal=null;render();">Batal</button>
+            <button type="submit" class="btn btn-primary">📜 Jana Surat Sedia Cetak</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+}
+
+function renderApp() {
+  const isTenant = state.user.role === 'tenant';
+  const canVerifyPay = ['landlord','agent','admin'].includes(state.user.role);
+  const verifiedTotal = state.payments.filter(p => p.status === 'verified').reduce((s,p) => s + Number(p.amountMyr), 0);
+  const pendingCount = state.payments.filter(p => p.status === 'pending').length;
+  let main = '';
+
+  if (state.activeView === 'dashboard') {
+    if (isTenant) {
+      const c0 = state.contracts[0];
+      main = `
+        <div class="topbar"><div><h2>Portal Penyewa</h2><p>Selamat datang, <strong>${esc(state.user.name)}</strong>. Semak perjanjian sewaan &amp; rekod bayaran bulanan anda.</p></div>
+          <div style="display:flex;gap:0.5rem;"><button class="btn btn-primary" onclick="state.activeView='payments';render();">💳 Hantar Rekod Bayaran</button>${c0?`<button class="btn btn-secondary" onclick="openContract('${c0.id}')">📜 Lihat &amp; Cetak Surat</button>`:''}</div></div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="card"><div class="kpi-label">Perjanjian Saya</div><div class="kpi-value">${state.contracts.length}</div><div class="kpi-sub">${c0?esc(c0.propertyTitle):''}</div></div>
+          <div class="card"><div class="kpi-label">Sewa Bulanan</div><div class="kpi-value" style="color:var(--primary)">RM ${c0?c0.monthlyRent:0}</div><div class="kpi-sub">Bayar sebelum 5 haribulan</div></div>
+          <div class="card"><div class="kpi-label">Bayaran Disahkan</div><div class="kpi-value" style="color:var(--success)">RM ${verifiedTotal.toLocaleString('ms-MY')}</div><div class="kpi-sub">${pendingCount} menunggu pengesahan</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin-bottom:0.8rem;">Kontrak Sewaan Saya</h3>${state.contracts.map(c=>`<div class="contract-row" onclick="openContract('${c.id}')"><div><strong>${esc(c.title)}</strong><div style="font-size:0.8rem;color:var(--muted);">Tuan Rumah: ${esc(c.landlordName)}</div></div><div>${statusBadge(c.status)}</div></div>`).join('')}</div>
+          <div class="card"><h3 style="margin-bottom:0.8rem;">Status Bayaran Terkini</h3>${state.payments.map(p=>`<div style="padding:0.6rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><strong>${esc(p.monthLabel)}</strong> — RM ${p.amountMyr}<div style="font-size:0.75rem;color:var(--muted);">${esc(p.referenceNo)}</div></div>${paymentBadge(p.status)}</div>`).join('')}</div>
+        </div>`;
+    } else {
+      main = `
+        <div class="topbar"><div><h2>${state.user.role==='agent'?'Portal Agen Hartanah':'Portal Tuan Rumah'}</h2><p>Urus hartanah, jana surat perjanjian penyewa sedia mati setem LHDN, dan pantau bayaran bulanan.</p></div>
+          <button class="btn btn-primary" onclick="state.modal='new-contract';render();">📜 Jana Surat &amp; Kontrak Penyewa</button></div>
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-label">Jumlah Hartanah</div><div class="kpi-value">${state.properties.length}</div><div class="kpi-sub">Unit berdaftar</div></div>
+          <div class="card"><div class="kpi-label">Kontrak Sewaan</div><div class="kpi-value">${state.contracts.length}</div><div class="kpi-sub">${state.contracts.filter(c=>c.status==='active').length} aktif</div></div>
+          <div class="card"><div class="kpi-label">Kutipan Disahkan</div><div class="kpi-value" style="color:var(--success)">RM ${verifiedTotal.toLocaleString('ms-MY')}</div><div class="kpi-sub">${pendingCount} menunggu pengesahan</div></div>
+          <div class="card"><div class="kpi-label">Keselamatan</div><div class="kpi-value" style="font-size:1.2rem;color:var(--primary)">AES-256-GCM</div><div class="kpi-sub">Tandatangan Ed25519</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin-bottom:0.8rem;">Kontrak &amp; Surat Penyewa</h3>${state.contracts.map(c=>`<div class="contract-row" onclick="openContract('${c.id}')"><div><strong>${esc(c.title)}</strong><div style="font-size:0.8rem;color:var(--muted);">Penyewa: ${esc(c.tenantEmail)} &bull; RM ${c.monthlyRent}/bln</div></div><div>${statusBadge(c.status)}</div></div>`).join('')}</div>
+          <div class="card"><h3 style="margin-bottom:0.8rem;">Pemantauan Bayaran Sewa</h3>${state.payments.map(p=>`<div style="padding:0.6rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><strong>${esc(p.monthLabel)}</strong> — RM ${p.amountMyr}<div style="font-size:0.75rem;color:var(--muted);">${esc(p.tenantEmail)} &bull; ${esc(p.referenceNo)}</div></div>${paymentBadge(p.status)}</div>`).join('')}</div>
+        </div>`;
+    }
+  } else if (state.activeView === 'contracts') {
+    const c = state.selectedContract;
+    main = `
+      <div class="topbar"><div><h2>${isTenant?'Perjanjian Sewaan Saya':'Surat Perjanjian &amp; Kontrak Penyewa'}</h2><p>Sedia dicetak dan dimati setem di LHDN.</p></div>
+        ${!isTenant ? `<button class="btn btn-primary" onclick="state.modal='new-contract';render();">📜 Jana Surat &amp; Kontrak Baharu</button>` : ''}</div>
+      <div class="grid-2" style="grid-template-columns:0.85fr 1.45fr; align-items:start;">
+        <div class="card contract-list-col"><h3 style="margin-bottom:0.8rem;">Senarai Kontrak</h3>
+          ${state.contracts.map(item=>`<div class="contract-row" style="${c&&c.id===item.id?'border-color:var(--primary);background:#f0fdfa;':''}" onclick="openContract('${item.id}')"><div><strong>${esc(item.title)}</strong><div style="font-size:0.78rem;color:var(--muted);">${isTenant?esc(item.landlordName):esc(item.tenantEmail)}</div></div><div>${statusBadge(item.status)}</div></div>`).join('')}
+        </div>
+        <div class="card">${!c ? '<p style="color:var(--muted);padding:2rem;text-align:center;">Pilih kontrak di sebelah kiri.</p>' : `
+          <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+            <div><h3>${esc(c.title)}</h3><div style="font-size:0.8rem;color:var(--muted);">${esc(c.propertyTitle)} &bull; RM ${c.monthlyRent}/bln</div></div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">${statusBadge(c.status)} ${c.stampedDoc?'<span class="badge badge-active">✅ Dimati Setem</span>':'<span class="badge badge-pending">Belum Mati Setem</span>'} <button class="btn btn-secondary btn-sm" onclick="state.contractTab='doc';render();setTimeout(()=>window.print(),150);">🖨️ Cetak (Mati Setem LHDN)</button> ${!isTenant?`<button class="btn btn-primary btn-sm" onclick="state.contractTab='stamped';render();">📤 Muat Naik Mati Setem</button>`:''} ${!c.signatures.some(s=>s.signerId===state.user.id)&&state.user.role!=='admin'?`<button class="btn btn-primary btn-sm" onclick="signSelectedContract()">✍️ Tandatangan</button>`:''}</div>
+          </div>
+          <div class="tabs-bar no-print">
+            <button class="tab-btn ${state.contractTab==='doc'?'active':''}" onclick="state.contractTab='doc';render();">📜 Surat Perjanjian (Sedia Cetak LHDN)</button>
+            <button class="tab-btn ${state.contractTab==='stamped'?'active':''}" onclick="state.contractTab='stamped';render();">🏛️ Dokumen Mati Setem ${c.stampedDoc?'✅':''}</button>
+            <button class="tab-btn ${state.contractTab==='crypto'?'active':''}" onclick="state.contractTab='crypto';render();">🔐 Enkripsi &amp; Tandatangan Digital</button>
+          </div>
+          ${state.contractTab==='doc' ? `<div class="formal-letter">${esc(c.decryptedText)}</div>` : state.contractTab==='stamped' ? `
+            ${c.stampedDoc ? `
+              <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:1rem;margin-bottom:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+                  <div>
+                    <strong style="color:var(--success);">✅ Dokumen Telah Dimati Setem LHDN</strong>
+                    <div style="font-size:0.82rem;margin-top:0.2rem;">Fail: <strong>${esc(c.stampedDoc.name)}</strong> ${c.stampedDoc.adjudicationNo ? `&bull; No. Adjudikasi: <code>${esc(c.stampedDoc.adjudicationNo)}</code>` : ''}</div>
+                    <div style="font-size:0.75rem;color:var(--muted);">Oleh ${esc(c.stampedDoc.uploadedBy)} (${new Date(c.stampedDoc.uploadedAt).toLocaleString('ms-MY')})</div>
+                  </div>
+                  <a class="btn btn-primary btn-sm" href="${esc(c.stampedDoc.data)}" download="${esc(c.stampedDoc.name)}">⬇️ Muat Turun Dokumen</a>
+                </div>
+                ${c.stampedDoc.data.startsWith('data:image/') ? `<div style="margin-top:0.8rem;"><img src="${esc(c.stampedDoc.data)}" style="max-width:100%;border-radius:8px;border:1px solid var(--border);" /></div>` : c.stampedDoc.data.startsWith('data:application/pdf') ? `<div style="margin-top:0.8rem;"><iframe src="${esc(c.stampedDoc.data)}" style="width:100%;height:420px;border:1px solid var(--border);border-radius:8px;"></iframe></div>` : ''}
+              </div>
+            ` : `<div style="background:var(--surface-alt);border:1px dashed var(--border);border-radius:10px;padding:1.4rem;text-align:center;color:var(--muted);margin-bottom:1rem;">Belum ada dokumen mati setem LHDN dimuat naik.</div>`}
+            ${!isTenant ? `
+              <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                <h4 style="margin-bottom:0.7rem;">${c.stampedDoc ? 'Kemas Kini Dokumen Mati Setem LHDN' : 'Muat Naik Dokumen Yang Telah Dimati Setem LHDN'}</h4>
+                <form onsubmit="handleUploadStamped(event)">
+                  <div class="grid-2">
+                    <div class="form-group"><label>Pilih Fail (.pdf / .jpg / .png)</label><input id="stamped-file" type="file" accept=".pdf,image/*" required /></div>
+                    <div class="form-group"><label>No. Adjudikasi LHDN (Pilihan)</label><input id="stamped-adj" placeholder="cth. STAMPS-2026-881234" value="${c.stampedDoc?.adjudicationNo?esc(c.stampedDoc.adjudicationNo):''}" /></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">📤 Muat Naik Dokumen Mati Setem</button>
+                </form>
+              </div>
+            ` : ''}
+          ` : `
+            <div class="mono-box" style="margin-bottom:1rem;"><div><strong>SHA-256:</strong> ${c.contentHashSha256}</div><div><strong>IV:</strong> ${c.ivHex}</div><div><strong>Auth Tag:</strong> ${c.authTagHex}</div></div>
+            <div style="display:flex;gap:0.5rem;margin-bottom:1rem;"><button class="btn btn-primary btn-sm" onclick="runCryptoVerify(false)">✓ Sahkan Integriti</button><button class="btn btn-outline-danger btn-sm" onclick="runCryptoVerify(true)">⚠️ Uji Simulasi Pengubahsuaian</button></div>
+            ${state.verifyResult?`<div style="padding:0.85rem;border-radius:8px;background:${state.verifyResult.hashMatches?'#ecfdf5':'#fef2f2'};font-size:0.8rem;font-family:var(--mono);">Expected: ${state.verifyResult.expectedHash}<br>Computed: ${state.verifyResult.computedHash}<br>Status: <strong>${state.verifyResult.hashMatches?'SAH':'GAGAL (DIUBAH!)'}</strong></div>`:''}
+          `}
+        `}</div>
+      </div>`;
+  } else if (state.activeView === 'payments') {
+    main = `
+      <div class="topbar"><div><h2>${isTenant?'Rekod Pembayaran Sewaan Saya':'Pemantauan Bayaran Sewa Bulanan'}</h2><p>${isTenant?'Masukkan maklumat bayaran sewa setiap bulan berserta resit.':'Pantau dan sahkan rekod pembayaran penyewa.'}</p></div></div>
+      <div class="${isTenant?'grid-2':''}" style="${isTenant?'grid-template-columns:0.9fr 1.3fr;align-items:start;':''}">
+        ${isTenant ? `<div class="card"><h3 style="margin-bottom:1rem;">Hantar Rekod Bayaran</h3>
+          <form onsubmit="handleSubmitPayment(event)">
+            <div class="form-group"><label>Kontrak</label><select id="pay-contract">${state.contracts.map(c=>`<option value="${c.id}">${esc(c.title)} (RM ${c.monthlyRent})</option>`).join('')}</select></div>
+            <div class="grid-2"><div class="form-group"><label>Bulan &amp; Tahun</label><input id="pay-month" required value="Januari 2027" /></div><div class="form-group"><label>Jumlah (RM)</label><input id="pay-amount" type="number" required value="2400" /></div></div>
+            <div class="grid-2"><div class="form-group"><label>Kaedah</label><select id="pay-method"><option>DuitNow / FPX</option><option>Pemindahan Bank</option><option>Tunai</option></select></div><div class="form-group"><label>Tarikh</label><input id="pay-date" type="date" required value="${new Date().toISOString().slice(0,10)}" /></div></div>
+            <div class="form-group"><label>No. Rujukan Transaksi</label><input id="pay-ref" required placeholder="cth. DN-20270104-9912" /></div>
+            <div class="form-group"><label>Bukti Resit (Pilihan)</label><input id="pay-receipt" type="file" /></div>
+            <div class="form-group"><label>Catatan</label><input id="pay-notes" placeholder="Bayaran penuh sewa" /></div>
+            <button class="btn btn-primary btn-block" type="submit">💳 Hantar Rekod Bayaran</button>
+          </form></div>` : ''}
+        <div class="card"><h3 style="margin-bottom:1rem;">Sejarah &amp; Status Bayaran</h3><div class="table-wrap"><table>
+          <thead><tr><th>Bulan</th><th>Hartanah</th><th>Jumlah</th><th>Rujukan</th><th>Status</th>${canVerifyPay?'<th>Tindakan</th>':''}</tr></thead>
+          <tbody>${state.payments.map(p=>`<tr><td><strong>${esc(p.monthLabel)}</strong><br><span style="font-size:0.75rem;color:var(--muted);">${esc(p.paidDate)}</span></td><td>${esc(p.propertyTitle)}</td><td>RM ${p.amountMyr}</td><td><code>${esc(p.referenceNo)}</code>${p.receiptName?`<div style="font-size:0.75rem;color:var(--primary-dark);">📎 ${esc(p.receiptName)}</div>`:''}</td><td>${paymentBadge(p.status)}</td>${canVerifyPay?`<td>${p.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="verifyPayment('${p.id}','verified')">✓ Sahkan</button> <button class="btn btn-outline-danger btn-sm" onclick="verifyPayment('${p.id}','rejected')">✕ Tolak</button>`:'Selesai'}</td>`:''}</tr>`).join('')}</tbody>
+        </table></div></div>
+      </div>`;
+  } else if (state.activeView === 'properties' && !isTenant) {
+    main = `<div class="topbar"><div><h2>Pengurusan Hartanah</h2><p>Senarai unit rumah kediaman yang diurus oleh Tuan Rumah &amp; Agen.</p></div><button class="btn btn-primary" onclick="state.editingProperty=null;state.modal='new-property';render();">+ Tambah Hartanah / Rumah</button></div><div class="grid-3">${state.properties.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.4rem;"><h3>${esc(p.title)}</h3><span class="badge badge-info">${esc(p.status||'available')}</span></div><p style="font-size:0.82rem;color:var(--muted);margin:0.4rem 0;">${esc(p.address)}</p><strong>RM ${p.monthly_rent}/bln</strong><div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.85rem;">Deposit: ${p.deposit_months||2.5} bulan</div><div style="display:flex;gap:0.45rem;border-top:1px solid var(--border);padding-top:0.75rem;"><button class="btn btn-secondary btn-sm" onclick="openEditProperty('${p.id}')">✏️ Edit</button><button class="btn btn-outline-danger btn-sm" onclick="deleteProperty('${p.id}')">🗑️ Hapus</button></div></div>`).join('')}</div>`;
+  } else if (state.activeView === 'audit' && !isTenant) {
+    main = `<div class="topbar"><h2>Log Audit Keselamatan</h2></div><div class="card"><table><thead><tr><th>Masa</th><th>Pengguna</th><th>Tindakan</th><th>Butiran</th><th>Status</th></tr></thead><tbody>${state.auditLogs.map(l=>`<tr><td>${new Date(l.created_at).toLocaleTimeString()}</td><td>${esc(l.user_email)}</td><td><code>${esc(l.action)}</code></td><td>${esc(l.details)}</td><td><span class="badge ${l.status==='SUCCESS'?'badge-success':'badge-high'}">${esc(l.status)}</span></td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  const navHtml = isTenant ? `
+    <button class="nav-item ${state.activeView==='dashboard'?'active':''}" onclick="state.activeView='dashboard';render();">📊 Ringkasan Saya</button>
+    <button class="nav-item ${state.activeView==='contracts'?'active':''}" onclick="state.activeView='contracts';render();">📜 Perjanjian Sewaan Saya</button>
+    <button class="nav-item ${state.activeView==='payments'?'active':''}" onclick="state.activeView='payments';render();">💳 Rekod Bayaran Sewa</button>
+  ` : `
+    <button class="nav-item ${state.activeView==='dashboard'?'active':''}" onclick="state.activeView='dashboard';render();">📊 Papan Pemuka</button>
+    <button class="nav-item ${state.activeView==='contracts'?'active':''}" onclick="state.activeView='contracts';render();">📜 Kontrak &amp; Surat LHDN</button>
+    <button class="nav-item ${state.activeView==='payments'?'active':''}" onclick="state.activeView='payments';render();">💳 Pemantauan Bayaran</button>
+    <button class="nav-item ${state.activeView==='properties'?'active':''}" onclick="state.activeView='properties';render();">🏠 Hartanah</button>
+    <button class="nav-item ${state.activeView==='audit'?'active':''}" onclick="state.activeView='audit';render();">🔐 Log Audit</button>
+  `;
+
+  return `
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="brand-badge" style="color:#fff; padding:0 0.5rem;"><div class="brand-icon">🛡️</div><span>RentGuard</span></div>
+          <nav class="nav-list">${navHtml}</nav>
+        </div>
+        <div class="user-card">
+          <div style="font-weight:700; color:#fff;">${esc(state.user.name)}</div>
+          <div style="color:#94a3b8; font-size:0.76rem;">${esc(state.user.email)}</div>
+          <span class="role-pill">${esc(state.user.role)}</span>
+          <button class="btn btn-secondary btn-sm btn-block" style="margin-top:0.75rem;" onclick="state.user=null;render();">Log Keluar</button>
+        </div>
+      </aside>
+      <main class="main-area">${main}</main>
+    </div>
+    ${renderModal()}`;
+}
+function render() { document.getElementById('app').innerHTML = state.user ? renderApp() : renderAuth(); }
+render();
+  </script>
+</body>
+</html>

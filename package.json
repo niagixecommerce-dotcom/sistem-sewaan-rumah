@@ -1,0 +1,13 @@
+{
+  "name": "rentguard",
+  "version": "1.0.0",
+  "description": "RentGuard - Rental Agreement & Tenant Protection System with AI Risk Detection, AES-256-GCM Encryption, Ed25519 Digital Signatures, and RBAC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/verify_system.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
